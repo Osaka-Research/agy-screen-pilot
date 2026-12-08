@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Agy Screen Pilot</string>
+    <string name="service_label">Agy Screen Pilot Agent</string>
+    <string name="service_description">Captures the current screen and performs taps, swipes, and text entry directed by your local Termux Gemini (agy) bridge.</string>
+</resources>
