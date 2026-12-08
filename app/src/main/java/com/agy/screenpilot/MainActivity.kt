@@ -215,6 +215,43 @@ class MainActivity : AppCompatActivity() {
 
         scroll.addView(root)
         setContentView(scroll)
+        handleRemoteIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleRemoteIntent(intent)
+    }
+
+    private fun handleRemoteIntent(incoming: Intent?) {
+        if (incoming == null) return
+        val stop = incoming.getBooleanExtra("stop", false)
+        val task = incoming.getStringExtra(RemoteControlReceiver.EXTRA_TASK)?.trim().orEmpty()
+        if (!stop && task.isEmpty()) return
+
+        incoming.getStringExtra(RemoteControlReceiver.EXTRA_BRIDGE_URL)?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Prefs.setBridgeUrl(this, it)
+        }
+        incoming.getStringExtra(RemoteControlReceiver.EXTRA_MODEL)?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Prefs.setModel(this, it)
+        }
+
+        val svc = ScreenPilotAccessibilityService.instance
+        if (svc == null) {
+            Toast.makeText(this, "Enable Agy Screen Pilot Accessibility Service first.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (stop) {
+            svc.stopTask("Stopped via Termux intent.")
+            moveTaskToBack(true)
+            return
+        }
+        if (Settings.canDrawOverlays(this) && !svc.isOverlayShowing()) {
+            svc.showOverlay()
+        }
+        svc.startTask(task)
+        moveTaskToBack(true)
     }
 
     override fun onResume() {
